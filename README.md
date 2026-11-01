@@ -1,2 +1,2 @@
-# houskeeper
+# housekeeper
 app for housekeeping
