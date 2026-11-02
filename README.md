@@ -24,7 +24,7 @@ Supabase keys are in the Supabase dashboard of your **dev** project, under *Proj
 | `npm run dev` | Start the dev server |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | Unit tests (Vitest) |
+| `npm test` | Unit tests and database security (RLS) tests (Vitest + in-memory Postgres) |
 | `npm run build` | Production build |
 | `npm run check:bundle` | After a build: fails if a server secret appears in browser JS |
 | `npm run ci` | All of the above, as CI runs it |
@@ -39,6 +39,14 @@ See [`.env.example`](.env.example). Rules:
 - The privileged Supabase client (`src/lib/supabase/admin.ts`) bypasses row-level security. Only use it in
   the cron job and invite acceptance.
 - Keep **separate** Supabase projects and env values for development and production.
+
+## Local Supabase (optional)
+
+With Docker running, `npx supabase start` runs Supabase locally with all migrations and the
+sign-in email template applied. Sign-in emails appear at <http://127.0.0.1:54324>.
+Put the printed URL and keys in `.env.local`.
+
+For a hosted project, follow [`docs/supabase-setup.md`](docs/supabase-setup.md).
 
 ## Deploying to Vercel
 
@@ -62,14 +70,19 @@ src/
     time.ts                               timezone-safe date helpers (+ tests)
     env.ts / env.server.ts                validated env vars (public / server-only)
     supabase/client|server|admin.ts       Supabase clients
-supabase/                                 Supabase CLI config; migrations go in supabase/migrations
+    data.ts                               the only place pages read the user and household
+  proxy.ts                                refreshes the session; sends signed-out visitors to /sign-in
+supabase/
+  migrations/                             database tables, security rules (RLS) and functions
+  tests/                                  security tests that run the migrations in memory
+  templates/                              sign-in email template
 docs/decisions.md                         product decisions
 ```
 
 ## Build plan status
 
-- [x] **Chunk 0:** foundation (this commit). Remaining for its gate: connect Vercel and confirm a green preview.
-- [ ] Chunk 1: auth, household creation, invitations
+- [x] **Chunk 0:** foundation, deployed to Vercel
+- [x] **Chunk 1:** email-code sign-in, household creation, invitations, member removal, RLS
 - [ ] Chunk 2: chore definitions and starter onboarding
 - [ ] Chunk 3: fair rotation engine
 - [ ] Chunk 4: daily roommate workflow

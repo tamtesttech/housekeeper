@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { publicEnv } from "@/lib/env";
 
 /**
@@ -9,6 +10,9 @@ import { publicEnv } from "@/lib/env";
  * security applies. Use this for everything user-facing.
  */
 export async function createClient() {
+  // Mark everything that uses Supabase as request-time only. The Supabase
+  // library reads the clock (session expiry), which Next.js must not prerender.
+  await connection();
   const env = publicEnv();
   const cookieStore = await cookies();
 
