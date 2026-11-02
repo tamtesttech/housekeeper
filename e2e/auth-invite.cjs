@@ -4,6 +4,7 @@
 // and Playwright. Run: node e2e/auth-invite.cjs <screenshot-dir>
 // Reset data between runs with: npx supabase db reset
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- plain Node script
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
 const APP = 'http://localhost:3000', MAIL = 'http://127.0.0.1:54324';
